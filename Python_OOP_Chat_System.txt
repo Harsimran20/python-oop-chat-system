@@ -1,0 +1,73 @@
+from datetime import datetime
+
+class User:
+    def __init__(self, username):
+        self.username = username
+
+    def send_message(self, chatroom, message_text):
+        chatroom.send_message(self, message_text)
+
+
+class Message:
+    def __init__(self, sender, content):
+        self.sender = sender  # Store the User object, not just username
+        self.content = content
+        self.timestamp = datetime.now()
+
+    def display(self):
+        # Format timestamp for cleaner output
+        formatted_time = self.timestamp.strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[{formatted_time}] {self.sender.username}: {self.content}")
+
+
+class ChatRoom:
+    def __init__(self, room_name):
+        self.room_name = room_name
+        self.users = []
+        self.chat_history = []
+
+    def join(self, user):
+        if user not in self.users:
+            self.users.append(user)
+            print(f"{user.username} joined the chatroom.")
+        else:
+            print(f"{user.username} is already in the chatroom.")
+
+    def leave(self, user):
+        if user in self.users:
+            self.users.remove(user)
+            print(f"{user.username} left the chatroom.")
+        else:
+            print(f"{user.username} is not in this chatroom.")
+
+    def send_message(self, user, message_text):
+        if user in self.users:
+            message = Message(user, message_text)  # Pass user object
+            self.chat_history.append(message)
+        else:
+            print("User must join the chatroom before sending messages.")
+
+    def view_chat_history(self):
+        print(f"\n--- Chat History ({self.room_name}) ---")
+        if not self.chat_history:
+            print("No messages yet.")
+        for message in self.chat_history:
+            message.display()
+
+
+if __name__ == "__main__":
+    user1 = User("Alice")
+    user2 = User("Bob")
+
+    chatroom = ChatRoom("General")
+
+    chatroom.join(user1)
+    chatroom.join(user2)
+
+    user1.send_message(chatroom, "Hello everyone!")
+    user2.send_message(chatroom, "Hi Alice!")
+
+    chatroom.view_chat_history()
+
+    chatroom.leave(user1)
+    chatroom.leave(user2)
